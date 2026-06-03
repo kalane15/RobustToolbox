@@ -187,7 +187,7 @@ namespace Robust.Client
                 {
                     // Finish initialization of WebView if loaded.
                     if (_webViewHook != null)
-                        _loadscr.LoadingStep(_webViewHook.Initialize, _webViewHook);
+                        _webViewHook.Initialize();
                 },
                 "WebView init");
 

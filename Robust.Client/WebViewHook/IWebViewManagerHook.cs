@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using Robust.Client.UserInterface;
 using Robust.Shared.IoC;
 
 namespace Robust.Client.WebViewHook
@@ -23,5 +24,10 @@ namespace Robust.Client.WebViewHook
         void Initialize();
         void Update();
         void Shutdown();
+    }
+
+    public interface IWebViewControlFactory
+    {
+        Control CreateWebViewControl(string url, bool alwaysActive);
     }
 }

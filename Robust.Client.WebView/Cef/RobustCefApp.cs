@@ -46,6 +46,7 @@ namespace Robust.Client.WebView.Cef
 
             commandLine.AppendSwitch("--off-screen-rendering-enabled");
 
+            commandLine.AppendSwitch("autoplay-policy", "no-user-gesture-required");
             commandLine.AppendSwitch("disable-threaded-scrolling", "1");
             commandLine.AppendSwitch("disable-features", "TouchpadAndWheelScrollLatching,AsyncWheelEvents");
 

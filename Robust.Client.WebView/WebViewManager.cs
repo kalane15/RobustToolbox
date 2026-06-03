@@ -3,6 +3,7 @@ using Robust.Client.WebView;
 using Robust.Client.WebView.Cef;
 using Robust.Client.WebView.Headless;
 using Robust.Client.WebViewHook;
+using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 using Robust.Shared.IoC;
 using Robust.Shared.Reflection;
@@ -12,7 +13,7 @@ using Robust.Shared.Utility;
 
 namespace Robust.Client.WebView
 {
-    internal sealed class WebViewManager : IWebViewManagerInternal, IWebViewManagerHook
+    internal sealed class WebViewManager : IWebViewManagerInternal, IWebViewManagerHook, IWebViewControlFactory
     {
         private IWebViewManagerImpl? _impl;
 
@@ -28,6 +29,7 @@ namespace Robust.Client.WebView
 
             dependencies.RegisterInstance<IWebViewManager>(this);
             dependencies.RegisterInstance<IWebViewManagerInternal>(this);
+            dependencies.RegisterInstance<IWebViewControlFactory>(this);
 
             if (mode == GameController.DisplayMode.Headless || cfg.GetCVar(WCVars.WebHeadless))
                 _impl = new WebViewManagerHeadless();
@@ -84,6 +86,15 @@ namespace Robust.Client.WebView
             DebugTools.Assert(_impl != null, "WebViewManager has not yet been initialized!");
 
             return _impl!.MakeControlImpl(owner);
+        }
+
+        public Control CreateWebViewControl(string url, bool alwaysActive)
+        {
+            return new WebViewControl
+            {
+                Url = url,
+                AlwaysActive = alwaysActive,
+            };
         }
     }
 }

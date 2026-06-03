@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using Robust.Client.WebViewHook;
 using Robust.Shared.ContentPack;
@@ -52,23 +53,34 @@ namespace Robust.Client
 
             var alc = new AssemblyLoadContext(moduleName);
             var envVarName = $"ROBUST_MODULE_{moduleName.ToUpperInvariant().Replace('.', '_')}";
-            var envVar = Environment.GetEnvironmentVariable(envVarName);
-            if (string.IsNullOrEmpty(envVar))
+            var modulePath = LocateModulePath(moduleName, envVarName, sawmill);
+            if (string.IsNullOrEmpty(modulePath))
             {
-                sawmill.Debug("Module {ModuleName} has no path override specified", moduleName);
+                sawmill.Debug("Module {ModuleName} has no load path specified", moduleName);
                 return alc;
             }
 
-            sawmill.Debug("Path for module {ModuleName} is {ModulePath}", moduleName, envVar);
+            sawmill.Debug("Path for module {ModuleName} is {ModulePath}", moduleName, modulePath);
+
+            var resolver = new AssemblyDependencyResolver(Path.Combine(modulePath, $"{moduleName}.dll"));
 
             alc.Resolving += (_, name) =>
             {
                 sawmill.Debug("Loading {AssemblyName} from module {ModuleName}", name.ToString(), moduleName);
-                var assemblyPath = Path.Combine(envVar, $"{name.Name}.dll");
+                var assemblyPath = resolver.ResolveAssemblyToPath(name) ?? Path.Combine(modulePath, $"{name.Name}.dll");
                 if (!File.Exists(assemblyPath))
                     return null;
 
                 return alc.LoadFromAssemblyPath(assemblyPath);
+            };
+
+            alc.ResolvingUnmanagedDll += (_, libraryName) =>
+            {
+                var libraryPath = resolver.ResolveUnmanagedDllToPath(libraryName);
+                if (libraryPath == null)
+                    return IntPtr.Zero;
+
+                return NativeLibrary.Load(libraryPath);
             };
 
             _modLoader.ExtraModuleLoaders += name =>
@@ -86,9 +98,35 @@ namespace Robust.Client
                 return null;
             };
 
-            _modLoader.AddEngineModuleDirectory(envVar);
+            _modLoader.AddEngineModuleDirectory(modulePath);
 
             return alc;
+        }
+
+        private static string? LocateModulePath(string moduleName, string envVarName, ISawmill sawmill)
+        {
+            var envVar = Environment.GetEnvironmentVariable(envVarName);
+            if (!string.IsNullOrWhiteSpace(envVar))
+            {
+                sawmill.Debug("Module {ModuleName} uses path override {ModulePath}", moduleName, envVar);
+                return envVar;
+            }
+
+            var baseDirectory = AppContext.BaseDirectory;
+            var candidates = new[]
+            {
+                Path.Combine(baseDirectory, "Modules", moduleName),
+                Path.Combine(baseDirectory, "modules", moduleName),
+                Path.Combine(baseDirectory, moduleName),
+            };
+
+            foreach (var candidate in candidates)
+            {
+                if (File.Exists(Path.Combine(candidate, $"{moduleName}.dll")))
+                    return candidate;
+            }
+
+            return null;
         }
     }
 }
