@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System;
 using Robust.Client.WebView;
 using Robust.Client.WebView.Cef;
 using Robust.Client.WebView.Headless;
@@ -88,13 +89,24 @@ namespace Robust.Client.WebView
             return _impl!.MakeControlImpl(owner);
         }
 
-        public Control CreateWebViewControl(string url, bool alwaysActive)
+        public Control CreateWebViewControl(string url, bool alwaysActive, Func<string, bool>? beforeBrowse = null)
         {
-            return new WebViewControl
+            var control = new WebViewControl
             {
                 Url = url,
                 AlwaysActive = alwaysActive,
             };
+
+            if (beforeBrowse != null)
+            {
+                control.AddBeforeBrowseHandler(context =>
+                {
+                    if (beforeBrowse(context.Url))
+                        context.DoCancel();
+                });
+            }
+
+            return control;
         }
     }
 }

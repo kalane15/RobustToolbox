@@ -28,6 +28,6 @@ namespace Robust.Client.WebViewHook
 
     public interface IWebViewControlFactory
     {
-        Control CreateWebViewControl(string url, bool alwaysActive);
+        Control CreateWebViewControl(string url, bool alwaysActive, Func<string, bool>? beforeBrowse = null);
     }
 }
