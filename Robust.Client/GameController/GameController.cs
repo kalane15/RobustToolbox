@@ -186,8 +186,10 @@ namespace Robust.Client
             _loadscr.LoadingStep(() =>
                 {
                     // Finish initialization of WebView if loaded.
+                    //SW cutscene start
                     if (_webViewHook != null)
                         _webViewHook.Initialize();
+                    //SW cutscene end
                 },
                 "WebView init");
 

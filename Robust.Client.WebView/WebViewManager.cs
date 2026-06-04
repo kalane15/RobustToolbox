@@ -1,10 +1,14 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+//SW cutscene start
 using System;
+//SW cutscene end
 using Robust.Client.WebView;
 using Robust.Client.WebView.Cef;
 using Robust.Client.WebView.Headless;
 using Robust.Client.WebViewHook;
+//SW cutscene start
 using Robust.Client.UserInterface;
+//SW cutscene end
 using Robust.Shared.Configuration;
 using Robust.Shared.IoC;
 using Robust.Shared.Reflection;
@@ -14,7 +18,9 @@ using Robust.Shared.Utility;
 
 namespace Robust.Client.WebView
 {
+    //SW cutscene start
     internal sealed class WebViewManager : IWebViewManagerInternal, IWebViewManagerHook, IWebViewControlFactory
+    //SW cutscene end
     {
         private IWebViewManagerImpl? _impl;
 
@@ -30,7 +36,9 @@ namespace Robust.Client.WebView
 
             dependencies.RegisterInstance<IWebViewManager>(this);
             dependencies.RegisterInstance<IWebViewManagerInternal>(this);
+            //SW cutscene start
             dependencies.RegisterInstance<IWebViewControlFactory>(this);
+            //SW cutscene end
 
             if (mode == GameController.DisplayMode.Headless || cfg.GetCVar(WCVars.WebHeadless))
                 _impl = new WebViewManagerHeadless();
@@ -89,6 +97,7 @@ namespace Robust.Client.WebView
             return _impl!.MakeControlImpl(owner);
         }
 
+        //SW cutscene start
         public Control CreateWebViewControl(string url, bool alwaysActive, Func<string, bool>? beforeBrowse = null)
         {
             var control = new WebViewControl
@@ -108,5 +117,6 @@ namespace Robust.Client.WebView
 
             return control;
         }
+        //SW cutscene end
     }
 }

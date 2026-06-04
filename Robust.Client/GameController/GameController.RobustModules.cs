@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using System.Reflection;
+//SW cutscene start
 using System.Runtime.InteropServices;
+//SW cutscene end
 using System.Runtime.Loader;
 using Robust.Client.WebViewHook;
 using Robust.Shared.ContentPack;
@@ -53,6 +55,7 @@ namespace Robust.Client
 
             var alc = new AssemblyLoadContext(moduleName);
             var envVarName = $"ROBUST_MODULE_{moduleName.ToUpperInvariant().Replace('.', '_')}";
+            //SW cutscene start
             var modulePath = LocateModulePath(moduleName, envVarName, sawmill);
             if (string.IsNullOrEmpty(modulePath))
             {
@@ -99,10 +102,12 @@ namespace Robust.Client
             };
 
             _modLoader.AddEngineModuleDirectory(modulePath);
+            //SW cutscene end
 
             return alc;
         }
 
+        //SW cutscene start
         private static string? LocateModulePath(string moduleName, string envVarName, ISawmill sawmill)
         {
             var envVar = Environment.GetEnvironmentVariable(envVarName);
@@ -128,5 +133,6 @@ namespace Robust.Client
 
             return null;
         }
+        //SW cutscene end
     }
 }

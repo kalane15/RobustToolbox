@@ -36,9 +36,11 @@ namespace Robust.Client.WebView.Cef
             private readonly Stream _stream;
             private readonly HttpStatusCode _code;
             private readonly string _contentType;
+            //SW cutscene start
             private long? _rangeStart;
             private long? _rangeEnd;
             private long? _bytesRemaining;
+            //SW cutscene end
 
             public Handler(Stream stream, string contentType, HttpStatusCode code)
             {
@@ -49,13 +51,16 @@ namespace Robust.Client.WebView.Cef
 
             protected override bool Open(CefRequest request, out bool handleRequest, CefCallback callback)
             {
+                //SW cutscene start
                 TryApplyRange(request.GetHeaderByName("Range"));
+                //SW cutscene end
                 handleRequest = true;
                 return true;
             }
 
             protected override void GetResponseHeaders(CefResponse response, out long responseLength, out string? redirectUrl)
             {
+                //SW cutscene start
                 response.MimeType = _contentType;
                 response.SetHeaderByName("Accept-Ranges", "bytes", true);
 
@@ -82,6 +87,7 @@ namespace Robust.Client.WebView.Cef
                     response.StatusText = _code.ToString();
                     responseLength = -1;
                 }
+                //SW cutscene end
 
                 redirectUrl = default;
             }
@@ -94,6 +100,7 @@ namespace Robust.Client.WebView.Cef
                     return false;
                 }
 
+                //SW cutscene start
                 if (_rangeStart is { } rangeStart && _stream.Position == rangeStart && bytesToSkip == rangeStart)
                 {
                     bytesSkipped = bytesToSkip;
@@ -103,11 +110,13 @@ namespace Robust.Client.WebView.Cef
                 var startPosition = _stream.Position;
                 _stream.Seek(bytesToSkip, SeekOrigin.Current);
                 bytesSkipped = _stream.Position - startPosition;
+                //SW cutscene end
                 return true;
             }
 
             protected override bool Read(Span<byte> response, out int bytesRead, CefResourceReadCallback callback)
             {
+                //SW cutscene start
                 if (_bytesRemaining is <= 0)
                 {
                     bytesRead = 0;
@@ -120,6 +129,7 @@ namespace Robust.Client.WebView.Cef
                 bytesRead = _stream.Read(response);
                 if (_bytesRemaining != null)
                     _bytesRemaining -= bytesRead;
+                //SW cutscene end
 
                 return bytesRead != 0;
             }
@@ -135,6 +145,7 @@ namespace Robust.Client.WebView.Cef
                 _stream.Dispose();
             }
 
+            //SW cutscene start
             private void TryApplyRange(string rangeHeader)
             {
                 if (!_stream.CanSeek || string.IsNullOrWhiteSpace(rangeHeader))
@@ -187,6 +198,7 @@ namespace Robust.Client.WebView.Cef
                 _rangeEnd = end;
                 _bytesRemaining = end - start + 1;
             }
+            //SW cutscene end
         }
     }
 }

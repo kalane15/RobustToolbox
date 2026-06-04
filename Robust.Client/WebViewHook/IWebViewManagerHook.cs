@@ -1,5 +1,7 @@
 using System;
+//SW cutscene start
 using Robust.Client.UserInterface;
+//SW cutscene end
 using Robust.Shared.IoC;
 
 namespace Robust.Client.WebViewHook
@@ -26,8 +28,10 @@ namespace Robust.Client.WebViewHook
         void Shutdown();
     }
 
+    //SW cutscene start
     public interface IWebViewControlFactory
     {
         Control CreateWebViewControl(string url, bool alwaysActive, Func<string, bool>? beforeBrowse = null);
     }
+    //SW cutscene end
 }

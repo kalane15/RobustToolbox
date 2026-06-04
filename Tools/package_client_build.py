@@ -38,8 +38,10 @@ TARGET_OS_WINDOWS = "Windows"
 TARGET_OS_MACOS = "MacOS"
 TARGET_OS_LINUX = "Linux"
 TARGET_OS_FREEBSD = "FreeBSD"
+# //SW cutscene start
 TARGET_FRAMEWORK = "net9.0"
 WEBVIEW_MODULE_NAME = "Robust.Client.WebView"
+# //SW cutscene end
 
 class TargetOS(StrEnum):
     Windows = "Windows"
@@ -58,10 +60,12 @@ RID_FREEBSD_ARM64 = f"{PLATFORM_FREEBSD}-arm64"
 
 DEFAULT_RIDS = [RID_WIN_X64, RID_WIN_ARM64, RID_LINUX_X64, RID_LINUX_ARM64, RID_OSX_X64, RID_OSX_ARM64, RID_FREEBSD_X64, RID_FREEBSD_ARM64]
 ALL_RIDS = [RID_WIN_X64, RID_WIN_ARM64, RID_LINUX_X64, RID_LINUX_ARM64, RID_OSX_X64, RID_OSX_ARM64, RID_FREEBSD_X64, RID_FREEBSD_ARM64]
+# //SW cutscene start
 WEBVIEW_SUPPORTED_RIDS = {
     RID_WIN_X64: TargetOS.Windows,
     RID_LINUX_X64: TargetOS.Linux,
 }
+# //SW cutscene end
 
 IGNORED_RESOURCES = {
     ".gitignore",
@@ -188,7 +192,9 @@ def wipe_bin():
 def build_windows(rid: str, skip_build: bool) -> None:
     if not skip_build:
         publish_client(rid, TargetOS.Windows)
+        # //SW cutscene start
         build_webview_module(rid, TargetOS.Windows)
+        # //SW cutscene end
         if sys.platform != "win32":
             subprocess.run(["Tools/exe_set_subsystem.py", p("bin", "Client", rid, "publish", "Robust.Client"), "2"])
 
@@ -199,7 +205,9 @@ def build_windows(rid: str, skip_build: bool) -> None:
         compression=zipfile.ZIP_DEFLATED)
 
     copy_dir_into_zip(p("bin", "Client", rid, "publish"), "", client_zip, IGNORED_FILES_WINDOWS)
+    # //SW cutscene start
     copy_webview_module(rid, "", client_zip)
+    # //SW cutscene end
     copy_resources("Resources", client_zip)
     # Cool we're done.
     client_zip.close()
@@ -223,7 +231,9 @@ def build_macos(rid: str, skip_build: bool) -> None:
 def build_linux_like(rid: str, target_os: TargetOS, skip_build: bool) -> None:
     if not skip_build:
         publish_client(rid, target_os)
+        # //SW cutscene start
         build_webview_module(rid, target_os)
+        # //SW cutscene end
 
     print(Fore.GREEN + "Packaging %s client..." % rid + Style.RESET_ALL)
 
@@ -232,7 +242,9 @@ def build_linux_like(rid: str, target_os: TargetOS, skip_build: bool) -> None:
         compression=zipfile.ZIP_DEFLATED)
 
     copy_dir_into_zip(p("bin", "Client", rid, "publish"), "", client_zip, IGNORED_FILES_LINUX)
+    # //SW cutscene start
     copy_webview_module(rid, "", client_zip)
+    # //SW cutscene end
     copy_resources("Resources", client_zip)
     # Cool we're done.
     client_zip.close()
@@ -252,6 +264,7 @@ def publish_client(runtime: str, target_os: TargetOS) -> None:
     subprocess.run(base + ["Robust.Client/Robust.Client.csproj"], check=True)
 
 
+# //SW cutscene start
 def build_webview_module(runtime: str, target_os: TargetOS) -> None:
     if runtime not in WEBVIEW_SUPPORTED_RIDS:
         print(Fore.YELLOW + f"Skipping {WEBVIEW_MODULE_NAME} for unsupported runtime '{runtime}'." + Style.RESET_ALL)
@@ -288,6 +301,7 @@ def copy_webview_module(runtime: str, target: str, zipf) -> None:
         copy_dir_into_zip(native_bin, module_target, zipf)
 
 
+# //SW cutscene end
 def copy_resources(target, zipf):
     do_resource_copy(target, "Resources", zipf, IGNORED_RESOURCES)
 
