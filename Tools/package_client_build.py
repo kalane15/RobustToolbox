@@ -270,6 +270,8 @@ def build_webview_module(runtime: str, target_os: TargetOS) -> None:
         print(Fore.YELLOW + f"Skipping {WEBVIEW_MODULE_NAME} for unsupported runtime '{runtime}'." + Style.RESET_ALL)
         return
 
+    restore_webview_module(runtime, target_os)
+
     base = [
         "dotnet", "build",
         "-c", "Release",
@@ -280,6 +282,18 @@ def build_webview_module(runtime: str, target_os: TargetOS) -> None:
 
     subprocess.run(base + ["-r", runtime, f"{WEBVIEW_MODULE_NAME}/{WEBVIEW_MODULE_NAME}.csproj"], check=True)
     subprocess.run(base + [f"{WEBVIEW_MODULE_NAME}/{WEBVIEW_MODULE_NAME}.csproj"], check=True)
+
+
+def restore_webview_module(runtime: str, target_os: TargetOS) -> None:
+    base = [
+        "dotnet", "restore",
+        f"/p:TargetOS={target_os}",
+        "/p:FullRelease=True",
+    ]
+
+    project = f"{WEBVIEW_MODULE_NAME}/{WEBVIEW_MODULE_NAME}.csproj"
+    subprocess.run(base + [project], check=True)
+    subprocess.run(base + ["-r", runtime, project], check=True)
 
 
 def copy_webview_module(runtime: str, target: str, zipf) -> None:
